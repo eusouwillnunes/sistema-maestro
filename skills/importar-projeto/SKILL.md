@@ -18,10 +18,15 @@ Os arquivos importados precisam ter `status: concluido` no frontmatter (D11). He
 ## Resolver `$HELPERS`
 
 ```bash
-PLUGIN_DIR=$(find "$HOME/.claude/plugins/marketplaces" -maxdepth 2 -type d -name maestro 2>/dev/null | head -1)
-if [ -z "$PLUGIN_DIR" ]; then
-    echo "ERRO: plugin maestro nao encontrado em ~/.claude/plugins/marketplaces" >&2
-    exit 1
+PLUGIN_DIR="${CLAUDE_PLUGIN_ROOT}"
+if [ ! -f "$PLUGIN_DIR/core/helpers/biblioteca_scaffold.py" ]; then
+    ACHADOS=$(find "$HOME/.claude/plugins" -path "*/.trash" -prune -o -type f -path "*/core/helpers/biblioteca_scaffold.py" -print 2>/dev/null)
+    if [ "$(printf '%s\n' "$ACHADOS" | grep -c .)" = "1" ]; then
+        PLUGIN_DIR="${ACHADOS%/core/helpers/biblioteca_scaffold.py}"
+    else
+        echo "ERRO: nao encontrei a pasta do plugin Maestro em ~/.claude/plugins" >&2
+        exit 1
+    fi
 fi
 HELPERS="$PLUGIN_DIR/core/helpers"
 ```

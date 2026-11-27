@@ -200,7 +200,7 @@ Tentar `payload = json.loads(BASH_OUTPUT)`. Se falhar (JSONDecodeError):
 > Renderizar AskUserQuestion: "Não consegui ler o resultado da verificação. O que prefere?"
 > Opções:
 > - "Re-tentar verificação" → voltar pro passo 1.
-> - "Seguir sem checar" → narrar "Tudo bem, sigo sem verificar agora — você pode rodar `python plugin/core/helpers/check_tools.py detect` no terminal a qualquer momento" e ir pro passo 9 (com `ferramentas-detectadas: {}`, `ferramentas-instaladas: []`).
+> - "Seguir sem checar" → narrar "Tudo bem, sigo sem verificar agora. Quando quiser, é só me pedir pra verificar as ferramentas de leitura de documentos." e ir pro passo 9 (com `ferramentas-detectadas: {}`, `ferramentas-instaladas: []`).
 
 3. **Computar `ausentes`:** lista de ferramentas com `instalado: false` em `payload.ferramentas`, **excluindo `obsidian`** (vai pra 2.7).
 

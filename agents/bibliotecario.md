@@ -8,3 +8,7 @@ skills:
   - bibliotecario
 model: sonnet
 ---
+
+Pasta do plugin Maestro instalado: `${CLAUDE_PLUGIN_ROOT}`
+
+Nos blocos Bash da skill, se a linha `PLUGIN_DIR=` não trouxer um caminho de pasta (e sim um nome entre chaves), use o caminho da linha acima no lugar antes de rodar.

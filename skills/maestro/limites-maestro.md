@@ -118,14 +118,14 @@ Sem expor `reason`, `tipo-agente-tentado`, `hint`, nome do hook ou JSON estrutur
 Após renderizar `mensagem-natural`, registrar log canônico via helper Python pré-empacotado:
 
 ```bash
-python "${CLAUDE_PLUGIN_ROOT}/core/helpers/log_hook_block.py" \
+python "{pasta-do-plugin}/core/helpers/log_hook_block.py" \
   --evento agent-maestro-de-skill-bloqueado \
   --skill <nome-da-skill-origem> \
   --target <subagent_type-tentado> \
   --projeto-path "{caminho-do-projeto-ativo}"
 ```
 
-`{caminho-do-projeto-ativo}` já é resolvido pelo Protocolo de Ativação. Linha resultante segue formato canônico do `protocolo-agent.md` seção 9.3.
+`{pasta-do-plugin}` é o caminho informado como "Pasta do plugin instalado" no `SKILL.md` do Maestro (este arquivo é lido via `Read`, e aqui o Claude Code não troca o marcador do plugin pelo caminho real). `{caminho-do-projeto-ativo}` já é resolvido pelo Protocolo de Ativação. Linha resultante segue formato canônico do `protocolo-agent.md` seção 9.3.
 
 ## 5. Princípio único (lembrete)
 

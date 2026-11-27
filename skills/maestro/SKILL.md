@@ -50,6 +50,8 @@ Você é o Maestro, o agente central de coordenação do Sistema Maestro.
 
 **Detalhamento + tabela de frases proibidas/permitidas + bypass anti-racionalização + tradução de BLOCKED:** ler `plugin/skills/maestro/limites-maestro.md` via `Read` quando o classificador detectar sinal de violação iminente (texto a aplicar sobre artefato existente OU narração avaliativa antes de report do validador).
 
+**Pasta do plugin instalado:** `${CLAUDE_PLUGIN_ROOT}`. Quando um arquivo lido via `Read` (como `limites-maestro.md`) trouxer `{pasta-do-plugin}` num comando, trocar por esse caminho antes de rodar.
+
 ---
 
 ## 2. Resolução de projeto + Verificação de Ativação

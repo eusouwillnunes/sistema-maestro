@@ -202,6 +202,21 @@ def _resumir_stderr(stderr: str, max_lines: int = 5) -> str:
     return "\n".join(linhas[-max_lines:])
 
 
+def _onde_rodar(os_name: str) -> str:
+    """Diz onde o usuário deve colar um comando.
+
+    No terminal do Claude Code (CLAUDE_CODE_ENTRYPOINT=cli) basta "no seu
+    terminal". No aplicativo Desktop, ou em ambiente desconhecido, a pessoa
+    pode nunca ter aberto um terminal, então a frase explica como abrir.
+    """
+    if os.environ.get("CLAUDE_CODE_ENTRYPOINT") == "cli":
+        return "no seu terminal"
+    return {
+        "windows": "no PowerShell (procure por \"PowerShell\" no menu Iniciar e abra)",
+        "macos": "no aplicativo Terminal (aperte Cmd+Espaço para abrir o Spotlight, digite \"Terminal\" e abra)",
+    }.get(os_name, "no aplicativo Terminal do seu computador")
+
+
 def cmd_install_impl(ferramenta: str, os_name: str, isatty_true: bool) -> dict:
     """Executa install. Retorna dict (nao imprime). isatty_true = sys.stdin.isatty()."""
     if ferramenta == "libs":
@@ -223,7 +238,7 @@ def cmd_install_impl(ferramenta: str, os_name: str, isatty_true: bool) -> dict:
         return {
             "status": "sudo-sem-tty",
             "comando-sugerido": comando_sugerido,
-            "mensagem-natural": f"Preciso rodar `{comando_sugerido}` no seu terminal — abre um terminal, cola o comando, depois me chama.",
+            "mensagem-natural": f"Preciso que você rode `{comando_sugerido}` {_onde_rodar(os_name)}: cola o comando, aperta Enter e depois me chama.",
         }
 
     def _run(cmd_list):
@@ -243,7 +258,7 @@ def cmd_install_impl(ferramenta: str, os_name: str, isatty_true: bool) -> dict:
         return {
             "status": "timeout",
             "comando-sugerido": " ".join(cmd),
-            "mensagem-natural": f"A instalacao do {ferramenta} demorou demais e travou. Tenta rodar `{' '.join(cmd)}` no seu terminal manualmente.",
+            "mensagem-natural": f"A instalacao do {ferramenta} demorou demais e travou. Tenta rodar `{' '.join(cmd)}` {_onde_rodar(os_name)}.",
         }
 
     if result.returncode == 0:

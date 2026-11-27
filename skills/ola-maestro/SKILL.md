@@ -202,7 +202,7 @@ State files do onboarding interrompido (>24h sem `t-conclusao`) ficam em `<works
 
 ```bash
 if [ -d "{workspace}/memorias/onboarding" ]; then
-    HELPERS="$CLAUDE_PLUGIN_ROOT/core/helpers"
+    HELPERS="${CLAUDE_PLUGIN_ROOT}/core/helpers"
     if [ -f "$HELPERS/onboarding_state.py" ]; then
         python "$HELPERS/onboarding_state.py" cleanup "{workspace}/memorias/onboarding" 24 >/dev/null 2>&1 || true
     fi

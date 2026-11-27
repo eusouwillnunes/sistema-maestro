@@ -91,10 +91,15 @@ Acionado quando não existe biblioteca no projeto ou o usuário pede para criar.
 3. **Resolver `$HELPERS`** (mesma rotina dos outros fluxos):
 
    ```bash
-   PLUGIN_DIR=$(find "$HOME/.claude/plugins/marketplaces" -maxdepth 2 -type d -name maestro 2>/dev/null | head -1)
-   if [ -z "$PLUGIN_DIR" ]; then
-       echo "ERRO: plugin maestro nao encontrado em ~/.claude/plugins/marketplaces" >&2
-       exit 1
+   PLUGIN_DIR="${CLAUDE_PLUGIN_ROOT}"
+   if [ ! -f "$PLUGIN_DIR/core/helpers/biblioteca_scaffold.py" ]; then
+       ACHADOS=$(find "$HOME/.claude/plugins" -path "*/.trash" -prune -o -type f -path "*/core/helpers/biblioteca_scaffold.py" -print 2>/dev/null)
+       if [ "$(printf '%s\n' "$ACHADOS" | grep -c .)" = "1" ]; then
+           PLUGIN_DIR="${ACHADOS%/core/helpers/biblioteca_scaffold.py}"
+       else
+           echo "ERRO: nao encontrei a pasta do plugin Maestro em ~/.claude/plugins" >&2
+           exit 1
+       fi
    fi
    HELPERS="$PLUGIN_DIR/core/helpers"
    ```
@@ -123,8 +128,13 @@ Acionado quando não existe biblioteca no projeto ou o usuário pede para criar.
    > | `permission-denied` | "Essa pasta tá protegida (provavelmente sincronização em nuvem ou antivírus). Tenta em outra pasta." |
    > | `slug-vazio` | "O nome precisa ter pelo menos uma letra ou número. Tira os emojis e tenta de novo." |
    > | `empresa-nome-vazio` | "Faltou o nome da empresa. Qual é?" |
-   > | `plugin-dir-invalido` | "Plugin desatualizado ou corrompido. Roda /plugin update no Claude Code." |
+   > | `plugin-dir-invalido` | "Plugin desatualizado ou corrompido. {ATUALIZAR}" |
    > | `io-error` | "Tive um problema escrevendo arquivos (talvez disco cheio ou pasta protegida). Tenta de novo ou em outra pasta." |
+   >
+   > **`{ATUALIZAR}`** depende de onde o Claude Code está rodando (a forma de atualizar o plugin muda). Antes de mostrar a frase, rodar `echo "${CLAUDE_CODE_ENTRYPOINT:-}"` em um Bash isolado:
+   > - `cli` (terminal): "Atualize com `/plugin update` no Claude Code."
+   > - `claude-desktop` (aplicativo): "Atualize o Maestro pela área de plugins do aplicativo do Claude."
+   > - qualquer outro valor ou vazio: "Atualize o Maestro: no terminal, com `/plugin update`; no aplicativo do Claude, pela área de plugins."
 
 6. **Listar resultado de forma agrupada** (não bullet de 30 linhas):
    - Contar `criados` por categoria via prefixo do path: `identidade/*`, `*/_<area>.md` (painéis), `memorias/auditoria/*`, `memorias/pendencias-aceitas/*`, demais.
@@ -136,7 +146,7 @@ Acionado quando não existe biblioteca no projeto ou o usuário pede para criar.
      ✓ Auditoria + pendências: 5 arquivos
      ✓ Total em <N> pastas dentro de <empresa-slug>/
      ```
-   - Se `warnings` não-vazio: adicionar "⚠ N painel(éis) ainda não disponíveis nesta versão do plugin — atualize com `/plugin update` para ativar."
+   - Se `warnings` não-vazio: adicionar "⚠ N painel(éis) ainda não disponíveis nesta versão do plugin. {ATUALIZAR}" (frase `{ATUALIZAR}` conforme o ambiente, ver passo 5).
    - Se `pulados` não-vazio (re-execução): adicionar "Já existia parte da estrutura — preservei suas edições."
 
 7. **Invocar Fluxo CRIAR BOOKMARKS DE NAVEGAÇÃO** (definido mais abaixo neste mesmo SKILL.md, sem alterações por F-Lib-1) — escreve `<vault>/.obsidian/bookmarks.json` com a navegação ordenada das 14 áreas.
@@ -216,10 +226,15 @@ Acionado pelo `maestro-onboarding/SKILL.md` etapa 2.5 (Fluxo de Primeira Vez). F
 1.5. **Resolver `$HELPERS` (B-F4-VAL-5):** path absoluto dos helpers Python no plugin instalado.
 
    ```bash
-   PLUGIN_DIR=$(find "$HOME/.claude/plugins/marketplaces" -maxdepth 2 -type d -name maestro 2>/dev/null | head -1)
-   if [ -z "$PLUGIN_DIR" ]; then
-       echo "ERRO: plugin maestro nao encontrado em ~/.claude/plugins/marketplaces" >&2
-       exit 1
+   PLUGIN_DIR="${CLAUDE_PLUGIN_ROOT}"
+   if [ ! -f "$PLUGIN_DIR/core/helpers/biblioteca_scaffold.py" ]; then
+       ACHADOS=$(find "$HOME/.claude/plugins" -path "*/.trash" -prune -o -type f -path "*/core/helpers/biblioteca_scaffold.py" -print 2>/dev/null)
+       if [ "$(printf '%s\n' "$ACHADOS" | grep -c .)" = "1" ]; then
+           PLUGIN_DIR="${ACHADOS%/core/helpers/biblioteca_scaffold.py}"
+       else
+           echo "ERRO: nao encontrei a pasta do plugin Maestro em ~/.claude/plugins" >&2
+           exit 1
+       fi
    fi
    HELPERS="$PLUGIN_DIR/core/helpers"
    ```
@@ -337,11 +352,15 @@ Acionado por (a) `maestro-onboarding/SKILL.md` etapa 2B.2 (Fluxo de Novo Projeto
 2. **Resolver `$HELPERS` (path absoluto dos helpers Python no plugin instalado, B-F4-VAL-5):**
 
    ```bash
-   # Acha pasta do plugin maestro instalado em qualquer marketplace
-   PLUGIN_DIR=$(find "$HOME/.claude/plugins/marketplaces" -maxdepth 2 -type d -name maestro 2>/dev/null | head -1)
-   if [ -z "$PLUGIN_DIR" ]; then
-       echo "ERRO: plugin maestro nao encontrado em ~/.claude/plugins/marketplaces" >&2
-       exit 1
+   PLUGIN_DIR="${CLAUDE_PLUGIN_ROOT}"
+   if [ ! -f "$PLUGIN_DIR/core/helpers/biblioteca_scaffold.py" ]; then
+       ACHADOS=$(find "$HOME/.claude/plugins" -path "*/.trash" -prune -o -type f -path "*/core/helpers/biblioteca_scaffold.py" -print 2>/dev/null)
+       if [ "$(printf '%s\n' "$ACHADOS" | grep -c .)" = "1" ]; then
+           PLUGIN_DIR="${ACHADOS%/core/helpers/biblioteca_scaffold.py}"
+       else
+           echo "ERRO: nao encontrei a pasta do plugin Maestro em ~/.claude/plugins" >&2
+           exit 1
+       fi
    fi
    HELPERS="$PLUGIN_DIR/core/helpers"
    echo "HELPERS=$HELPERS"
@@ -424,7 +443,16 @@ Acionado pelo `maestro-onboarding/SKILL.md` etapa 2B.6 (Fluxo de Novo Projeto, d
 
 1.5. **Resolver `$HELPERS` (B-F4-VAL-5):**
    ```bash
-   PLUGIN_DIR=$(find "$HOME/.claude/plugins/marketplaces" -maxdepth 2 -type d -name maestro 2>/dev/null | head -1)
+   PLUGIN_DIR="${CLAUDE_PLUGIN_ROOT}"
+   if [ ! -f "$PLUGIN_DIR/core/helpers/biblioteca_scaffold.py" ]; then
+       ACHADOS=$(find "$HOME/.claude/plugins" -path "*/.trash" -prune -o -type f -path "*/core/helpers/biblioteca_scaffold.py" -print 2>/dev/null)
+       if [ "$(printf '%s\n' "$ACHADOS" | grep -c .)" = "1" ]; then
+           PLUGIN_DIR="${ACHADOS%/core/helpers/biblioteca_scaffold.py}"
+       else
+           echo "ERRO: nao encontrei a pasta do plugin Maestro em ~/.claude/plugins" >&2
+           exit 1
+       fi
+   fi
    HELPERS="$PLUGIN_DIR/core/helpers"
    ```
 
@@ -483,7 +511,16 @@ Acionado como passo final do Fluxo CRIAR (após criar todas as pastas, indexes e
 
 3.5. **Resolver `$HELPERS` (B-F4-VAL-5):**
    ```bash
-   PLUGIN_DIR=$(find "$HOME/.claude/plugins/marketplaces" -maxdepth 2 -type d -name maestro 2>/dev/null | head -1)
+   PLUGIN_DIR="${CLAUDE_PLUGIN_ROOT}"
+   if [ ! -f "$PLUGIN_DIR/core/helpers/biblioteca_scaffold.py" ]; then
+       ACHADOS=$(find "$HOME/.claude/plugins" -path "*/.trash" -prune -o -type f -path "*/core/helpers/biblioteca_scaffold.py" -print 2>/dev/null)
+       if [ "$(printf '%s\n' "$ACHADOS" | grep -c .)" = "1" ]; then
+           PLUGIN_DIR="${ACHADOS%/core/helpers/biblioteca_scaffold.py}"
+       else
+           echo "ERRO: nao encontrei a pasta do plugin Maestro em ~/.claude/plugins" >&2
+           exit 1
+       fi
+   fi
    HELPERS="$PLUGIN_DIR/core/helpers"
    ```
 
