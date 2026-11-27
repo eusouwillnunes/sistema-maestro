@@ -285,6 +285,8 @@ Os valores são **aliases** (`opus`/`sonnet`/`haiku`) que resolvem para o modelo
 | Performance | opus | Criação com frameworks estruturados |
 | Entrevistador | sonnet | Condução de sessões de coleta |
 
+**Nome técnico do agente de QA:** `maestro:qa-checklist`. Todo despacho de QA via Agent() usa esse `subagent_type`. O papel continua se chamando QA, a skill continua `qa` e o campo de override em `~/.maestro/config.md` continua `qa`. O agente não se chama só `qa` porque o Claude Code recusa plugin com nome de agente menor que 3 caracteres.
+
 ### Overrides do usuário
 
 O Maestro lê `~/.maestro/config.md` antes de cada despacho Agent(). Se o campo do agente tem valor diferente de `~`, usa o override. Se é `~` ou não existe, usa o default acima.

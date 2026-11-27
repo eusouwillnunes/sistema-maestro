@@ -51,9 +51,11 @@ def is_subagent(payload: dict) -> bool:
 
 def parse_fluxo(prompt: str) -> str:
     """Extrai 'FLUXO: X' do prompt do dispatch. String vazia se não achar."""
-    # `[A-Z ]*` cobre fluxos como "CRIAR" e "SCAFFOLD WORKSPACE" sem cruzar
+    # `[A-Z_ ]*` cobre fluxos como "CRIAR" e "SCAFFOLD WORKSPACE" sem cruzar
     # linhas (evita capturar "CRIAR\nCONTEXTO" quando prompt continua).
-    m = re.search(r"FLUXO:[ \t]*([A-Z][A-Z ]*)", prompt or "", re.IGNORECASE)
+    # O sublinhado entra no nome: sem ele, "CRIAR_CLAUDE_PROJETO" era lido como
+    # "CRIAR" e o hook exigia o marker da Biblioteca no passo errado.
+    m = re.search(r"FLUXO:[ \t]*([A-Z][A-Z_ ]*)", prompt or "", re.IGNORECASE)
     if m:
         return m.group(1).strip().upper()
     return ""

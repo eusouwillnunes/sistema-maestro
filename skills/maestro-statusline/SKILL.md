@@ -1,11 +1,47 @@
 ---
 name: maestro-statusline
 description: >
-  Configura a barra de status do Maestro no terminal. Toggle on/off inteligente:
+  Configura a barra de status do Maestro (exibida só no terminal). Toggle on/off inteligente:
   se desligada liga com defaults, se ligada oferece desligar ou configurar.
 ---
 
 > [!important] Antes de executar, verifique se o Sistema Maestro está ativo neste projeto seguindo o `core/protocolos/protocolo-ativacao.md`.
+
+## 0. Ambiente
+
+A barra de status só é exibida quando o Claude Code roda no terminal. No aplicativo Desktop ela não aparece. Antes de qualquer outra coisa, detectar o ambiente (Bash inline, isolado):
+
+```bash
+# [CRITICAL] Detecção de ambiente — rodar isolado, não agrupar com outros comandos
+case "${CLAUDE_CODE_ENTRYPOINT:-}" in
+  cli)            AMBIENTE=terminal ;;
+  claude-desktop) AMBIENTE=desktop ;;
+  *)              AMBIENTE=desconhecido ;;
+esac
+echo "AMBIENTE=$AMBIENTE"
+```
+
+Depois, seguir para a seção 1 e aplicar a tabela:
+
+| `AMBIENTE` | `statusline-ativo` | O que fazer |
+|---|---|---|
+| `terminal` ou `desconhecido` | qualquer | Seção 1 normal, sem mudança. |
+| `desktop` | ausente ou `false` | Renderizar literal o **Aviso Desktop** e fazer a pergunta abaixo. Só executar o Fluxo de Ativação (seção 2) se a resposta for "Ativar para o terminal". |
+| `desktop` | `true` | Dizer antes "Lembrando: a barra só aparece no terminal." e seguir a seção 1 normal (desligar ou configurar). |
+
+**Aviso Desktop** (literal):
+
+> "A barra de status só aparece quando o Claude Code é usado pelo terminal. Aqui no aplicativo ela não é exibida. Dá pra deixar ativada mesmo assim: ela passa a aparecer quando você abrir o Claude Code pelo terminal."
+
+Usar `AskUserQuestion` (conforme [[protocolo-interacao]]):
+- question: "Quer ativar mesmo assim?"
+- options:
+  - label: "Ativar para o terminal", description: "Deixa configurada. Aparece quando você abrir o Claude Code pelo terminal"
+  - label: "Deixar pra lá", description: "Não muda nada. Dá pra ativar depois com /maestro-statusline"
+
+Se "Deixar pra lá": informar "Combinado, não mexi em nada." e encerrar.
+
+---
 
 ## 1. Detecção de Estado
 
@@ -13,6 +49,9 @@ Ao ser acionado, verificar o estado atual:
 
 1. Ler `~/.maestro/config.md` do plugin
 2. Verificar se existe a seção `## Status Line` com campo `statusline-ativo`
+
+> [!critical] Se `AMBIENTE=desktop`, NÃO seguir os ramos abaixo direto
+> Aplicar antes a tabela da seção 0: com a barra desligada, renderizar o Aviso Desktop e fazer a pergunta "Quer ativar mesmo assim?" ANTES de qualquer ativação; com a barra ligada, dizer a frase de lembrete e só então seguir o ramo `true` abaixo. Os ramos abaixo valem direto apenas para `terminal` e `desconhecido`.
 
 **Se `statusline-ativo` não existe ou é `false`:**
 → Executar o **Fluxo de Ativação** (seção 2)
@@ -133,6 +172,8 @@ Antes de executar, explicar ao usuario:
 
 **Se sim:** executar o Bash acima e informar: "Trust ativado em N entrada(s). Reinicie o Claude Code pra barra voltar."
 
+Se `AMBIENTE=desktop`, trocar o aviso acima por: "Trust ativado em N entrada(s). A barra aparece quando você abrir o Claude Code pelo terminal." Não prometer que ela aparece no aplicativo, nem ao explicar o trust nem depois de reiniciar.
+
 **Se nao:** informar: "Sem problema. A barra de status so funciona com trust ativo. Quando mudar de ideia, rode `/maestro-statusline` de novo."
 
 **Se o Bash reportar "Todas ja em trust=true"** mas a barra continuar com `skipped`: problema esta em outro lugar (cache do Claude Code, settings local-level no projeto). Pedir pro usuario verificar `<CWD>/.claude/settings.local.json`.
@@ -160,10 +201,15 @@ Se a seção não existe, criá-la ao final do arquivo com todos os campos de pr
 
 ### 2.6 Confirmar
 
-Informar:
+Informar (escolher pela variável `AMBIENTE` da seção 0):
 
-> "Status line ativada! Ela aparece na próxima mensagem. Para desligar ou configurar, rode `/maestro-statusline`."
->
+- `terminal` ou `desconhecido`:
+  > "Status line ativada! Ela aparece na próxima mensagem. Para desligar ou configurar, rode `/maestro-statusline`."
+- `desktop`:
+  > "Barra de status ativada. Ela aparece quando você abrir o Claude Code pelo terminal. Para desligar ou configurar, rode `/maestro-statusline`."
+
+Só para `terminal` ou `desconhecido`, acrescentar:
+
 > Se a barra mostrar "statusline skipped", rode `/maestro-statusline` novamente — o sistema verifica e corrige o workspace trust automaticamente.
 
 ---

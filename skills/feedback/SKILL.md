@@ -4,7 +4,7 @@ description: >
   Revisão de entregas pendentes do usuário. Lista tarefas com status: entregue,
   apresenta cada uma, captura decisão (Aprovar / Aceitar com ressalva / Reprovar
   e pedir refação / Pular). Despacha Gerente Fluxos 14/15 conforme escolha.
-  Acionado via /feedback (sem argumento abre fila) ou /feedback <slug>.
+  Acionado via /feedback (sem argumento abre fila) ou /feedback [slug].
 ---
 
 > [!important] Antes de executar, verifique se o Sistema Maestro está ativo neste projeto seguindo o `core/protocolos/protocolo-ativacao.md`.

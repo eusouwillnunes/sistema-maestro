@@ -344,7 +344,7 @@ Onde N é o número do passo atual e T é **fixo = 11** (as 11 etapas listadas n
 
 1. Render do marcador `📌 Passo N de 11` literal.
 2. Execução completa da **ação principal** da seção:
-   - Seções com AUQ (2.3, 2.4, 2.6, 2.7, 2.8, 2.11, 2.12): AUQ executada e respondida pelo user. Narração SEM AUQ NÃO conta.
+   - Seções com AUQ (2.3, 2.4, 2.6, 2.7, 2.8, 2.11, 2.12): AUQ executada e respondida pelo user. Narração SEM AUQ NÃO conta. Exceções, só na 2.11: (a) quando `AMBIENTE=desktop`, o aviso literal do Caminho Desktop substitui a AUQ e a pergunta NÃO deve ser feita; (b) quando `STATUS_LINE_JA_CONFIGURADA=sim`, a frase "Barra de status já está ativada — sigo." substitui a AUQ. Nos dois casos o marcador e o marker continuam obrigatórios. Fora deles, a 2.11 segue a regra da AUQ.
    - Seções sem AUQ direta (2.1 Apresentação T6, 2.5 Setup técnico, 2.9 Pesquisa T14, 2.10 Material T15): render do TEXTO literal correspondente e/ou execução dos Bashes obrigatórios.
 3. Marker `t-secao-2-X-entrada` gravado no state file APÓS completar a ação principal (não antes — proibido marcar antes da resposta da AUQ ou antes do TEXTO renderizar).
 
@@ -948,7 +948,7 @@ Se "Pausa" → encerrar skill silenciosamente.
 > NÃO pular esta seção sob pretexto "user já tem", "default funciona", "user não pediu" ou similar. As 3 condições da seção 2.0.3 são obrigatórias: render do marcador `📌 Passo 6 de 11` + AUQ executada e respondida + marker no state file gravado APÓS a resposta.
 >
 > **Frase contextual obrigatória ANTES da AUQ:**
-> "⚡ Etapa rápida — só pra eu te apresentar o editor visual. Se já tem Obsidian instalado ou prefere terminal, é 1 clique."
+> "⚡ Etapa rápida — só pra eu te apresentar o editor visual. Se já tem Obsidian instalado ou prefere seguir por aqui, é 1 clique."
 >
 > Se user responder "Depois/Pular/Já tenho", marca TodoWrite `completed` e segue. Aprendizado #58 reincidência: defesa textual sozinha não convence Opus; este callout é parte da triple defense junto com T=11 fixo (2.0.3) e pre-output verification (2.12).
 
@@ -956,7 +956,7 @@ Marcar task "Configurar Obsidian" como `in_progress`.
 
 Explicar:
 
-> "Todos os arquivos que o Maestro cria são Markdown puro. Você pode editar direto no terminal, mas existe uma forma mais visual: o **Obsidian**.
+> "Todos os arquivos que o Maestro cria são Markdown puro. Você pode pedir as edições por aqui mesmo, mas existe uma forma mais visual: o **Obsidian**.
 >
 > O Obsidian é um editor gratuito que transforma essa pasta em algo parecido com o Notion. Você navega pelos arquivos, edita com formatação visual, e tudo fica conectado por links. É a forma mais confortável de preencher templates e revisar entregas."
 
@@ -965,7 +965,7 @@ Usar `AskUserQuestion` (conforme [[protocolo-interacao]]):
 - options:
   - label: "Guiar instalação (Recomendado)", description: "Te guio passo a passo na instalação e configuração do vault"
   - label: "Já tenho instalado", description: "Pula pra configuração do vault direto"
-  - label: "Depois", description: "Tudo funciona no terminal. Configura quando quiser via /maestro:onboarding"
+  - label: "Depois", description: "Tudo funciona por aqui mesmo. Configura quando quiser via /maestro:onboarding"
 
 **Imediatamente APÓS o user responder (independente da escolha — Guiar/Já tenho/Depois)**, gravar marker no state file. PROIBIDO gravar antes da resposta (defesa P1 da spec F-Onb-2D):
 
@@ -1031,7 +1031,7 @@ Parsear JSON e ler `payload["ferramentas"]["obsidian"]["instalado"]`.
    > "**Dica bônus:** quando quiser ver o mapa visual de **{nome-alvo}**, abre o **Graph View** no Obsidian (ícone de rede no sidebar — `Ctrl+G` no Windows/Linux ou `Cmd+G` no Mac). Vai aparecer toda a teia de conexões entre produtos, públicos, peças."
 
 **Se não/depois:**
-- Informar: "Sem problema! Tudo funciona no terminal mesmo. Se quiser configurar depois, rode `/maestro:onboarding` e escolha a opção do Obsidian. Lembre-se: sem o Dataview instalado, os painéis de tarefas/planos/entrevistas ficam ilegíveis."
+- Informar: "Sem problema! Tudo funciona por aqui mesmo. Se quiser configurar depois, rode `/maestro:onboarding` e escolha a opção do Obsidian. Lembre-se: sem o Dataview instalado, os painéis de tarefas/planos/entrevistas ficam ilegíveis."
 
 Marcar task "Configurar Obsidian" como `completed`.
 
@@ -1242,14 +1242,46 @@ Se "Pausa" → encerrar skill silenciosamente.
 ### 2.11 Status Line
 
 > [!critical] OBRIGATÓRIO entrar nesta seção (B-OnbUX-2C-5)
-> NÃO pular esta seção sob pretexto "user já tem", "default funciona", "user não pediu" ou similar. As 3 condições da seção 2.0.3 são obrigatórias: render do marcador `📌 Passo 10 de 11` + AUQ executada e respondida + marker no state file gravado APÓS a resposta.
+> NÃO pular esta seção sob pretexto "user já tem", "default funciona", "user não pediu", "está no Desktop" ou similar. As 3 condições da seção 2.0.3 são obrigatórias: render do marcador `📌 Passo 10 de 11` + AUQ executada e respondida (ou, quando `AMBIENTE=desktop`, o aviso literal do Passo 0 renderizado) + marker no state file gravado APÓS a resposta (ou APÓS o aviso). No Desktop a seção NÃO é pulada: ela roda sem pergunta e grava o marker mesmo assim (B-S55-23). O mesmo vale quando a barra já está configurada (`STATUS_LINE_JA_CONFIGURADA=sim`): a frase "já está ativada" substitui a AUQ, e o marker é gravado depois dela.
 >
 > **Frase contextual obrigatória ANTES da AUQ:**
-> "⚡ Etapa rápida — barra opcional no terminal que mostra contexto/modelo. 1 clique pra ativar ou pular."
+> - `AMBIENTE=terminal`: "⚡ Etapa rápida — barra opcional no terminal que mostra contexto/modelo. 1 clique pra ativar ou pular."
+> - `AMBIENTE=desconhecido`: "⚡ Etapa rápida — barra opcional que mostra contexto/modelo. Ela só aparece no terminal; se você usa o aplicativo Desktop, pode pular. 1 clique pra ativar ou pular."
 >
 > Se user responder "Não ativar", marca TodoWrite `completed` e segue. Aprendizado #58 reincidência (a 2.11 já tinha callout que NÃO segurou na v2.40.1) — este callout é parte da triple defense junto com T=11 fixo (2.0.3) e pre-output verification (2.12).
 
 Marcar task "Configurar Status Line" como `in_progress`.
+
+**Passo 0 — Detectar ambiente** (Bash inline, isolado):
+
+```bash
+# [CRITICAL] Detecção de ambiente — rodar isolado, não agrupar com outros comandos
+case "${CLAUDE_CODE_ENTRYPOINT:-}" in
+  cli)            AMBIENTE=terminal ;;
+  claude-desktop) AMBIENTE=desktop ;;
+  *)              AMBIENTE=desconhecido ;;
+esac
+echo "AMBIENTE=$AMBIENTE"
+```
+
+| `AMBIENTE` | O que fazer |
+|---|---|
+| `terminal` | Seguir para o Passo 1. |
+| `desconhecido` | Seguir para o Passo 1, usando a frase contextual da versão `desconhecido`. |
+| `desktop` | Executar o **Caminho Desktop** abaixo. NÃO executar os Passos 1 e 2. |
+
+**Caminho Desktop** (a barra de status não é exibida no aplicativo Desktop):
+
+1. Renderizar o marcador `📌 Passo 10 de 11`.
+2. Renderizar literal, sem parafrasear e sem `AskUserQuestion`:
+   > "A barra de status só aparece quando o Claude Code é usado pelo terminal. Como você está no aplicativo, pulei esta etapa. Se um dia usar o terminal, é só rodar `/maestro-statusline`."
+3. `[CRITICAL]` APÓS renderizar o aviso, gravar o marker em um Bash isolado. Se este Bash falhar ou for negado, NÃO prosseguir: explicar que o registro é necessário para finalizar e rodar de novo.
+   ```bash
+   python "$HELPERS/onboarding_state.py" mark "$STATE_DIR" "$SLUG_TMP" "t-secao-2-11-entrada"
+   ```
+4. Marcar task "Configurar Status Line" como `completed` e seguir pra T16.
+
+━━ Fim do Caminho Desktop. Os Passos 1 e 2 abaixo valem só para `terminal` e `desconhecido`. ━━
 
 **Passo 1 — Detectar se Status Line já está configurada** (Bash inline, NÃO depender de "checklist pré-onboarding"):
 
@@ -1261,7 +1293,14 @@ else
 fi
 ```
 
-**Se `STATUS_LINE_JA_CONFIGURADA=sim`:** informar brevemente "Barra de status já está ativada — sigo." Marcar task como `completed` e pular pra T16.
+**Se `STATUS_LINE_JA_CONFIGURADA=sim`:**
+
+1. Renderizar o marcador `📌 Passo 10 de 11` e informar brevemente "Barra de status já está ativada — sigo." Sem `AskUserQuestion`.
+2. `[CRITICAL]` APÓS informar, gravar o marker em um Bash isolado. Sem este marker, a verificação da seção 2.12 aborta a finalização com "Status Line". Se este Bash falhar ou for negado, NÃO prosseguir: explicar que o registro é necessário para finalizar e rodar de novo.
+   ```bash
+   python "$HELPERS/onboarding_state.py" mark "$STATE_DIR" "$SLUG_TMP" "t-secao-2-11-entrada"
+   ```
+3. Marcar task como `completed` e pular pra T16.
 
 **Se `STATUS_LINE_JA_CONFIGURADA=nao`:** seguir Passo 2.
 
@@ -2036,7 +2075,7 @@ Marcar task "Finalizar projeto" como `in_progress`. Marcar TodoWrite T12B `in_pr
      question: "Você acabou de criar seu segundo projeto nessa Área de Trabalho. Quer uma dica de 30 segundos pra evitar confusão quando dois projetos tiverem arquivos com nomes parecidos?"
      options:
        - label: "Sim, mostra a dica"
-         description: "Mostro o texto aqui no terminal"
+         description: "Mostro o texto aqui na conversa"
        - label: "Não, valeu"
          description: "Pula a dica — o callout fica no painel pra consulta depois"
    ```
@@ -2103,6 +2142,18 @@ Ler `maestro/config.md` e `~/.maestro/config.md` para montar o status.
 
 ### 3.2 Mostrar menu
 
+**Antes de montar o resumo, detectar o ambiente** (Bash inline, isolado):
+
+```bash
+# [CRITICAL] Detecção de ambiente — rodar isolado, não agrupar com outros comandos
+case "${CLAUDE_CODE_ENTRYPOINT:-}" in
+  cli)            AMBIENTE=terminal ;;
+  claude-desktop) AMBIENTE=desktop ;;
+  *)              AMBIENTE=desconhecido ;;
+esac
+echo "AMBIENTE=$AMBIENTE"
+```
+
 Apresentar o estado atual:
 
 ```
@@ -2119,6 +2170,8 @@ Configuração atual do Maestro:
 9. Importar referências: {N arquivos importados | nenhum} [importar]
 10. Status Line: {ativa ✓ | desativada} [ativar/configurar]
 ```
+
+Se `AMBIENTE=desktop`, a linha 10 ganha o sufixo ` (só aparece no terminal)`: `10. Status Line: {ativa ✓ | desativada} (só aparece no terminal) [ativar/configurar]`.
 
 Após mostrar o estado, usar `AskUserQuestion` (conforme [[protocolo-interacao]]) com `multiSelect: true`:
 
@@ -2187,8 +2240,12 @@ Para o item 1 (Seu nome), ler `~/.maestro/memorias/nome-usuario.md`. Se não exi
 - Se já tem arquivos importados, informar quais são e oferecer: "Quer importar novos arquivos ou reimportar os existentes?"
 
 **Opção 10 — Ativar/configurar status line:**
-- Se desativada: mesmo fluxo da etapa 2.11
-- Se ativa: mostrar o menu de configuração da status line (seção 4 da skill `[[maestro-statusline]]`)
+
+| `AMBIENTE` | Barra | O que fazer |
+|---|---|---|
+| `desktop` | qualquer | Seguir a skill `[[maestro-statusline]]` a partir da seção 0 (ela explica a limitação do Desktop e pergunta antes de ativar). NÃO usar o fluxo da etapa 2.11: aqui o usuário pediu a barra de propósito. |
+| `terminal` ou `desconhecido` | desativada | Mesmo fluxo da etapa 2.11 |
+| `terminal` ou `desconhecido` | ativa | Mostrar o menu de configuração da status line (seção 4 da skill `[[maestro-statusline]]`) |
 
 ---
 

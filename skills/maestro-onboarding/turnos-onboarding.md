@@ -504,7 +504,7 @@ Você tem documentos sobre este negócio? Manuais de marca, apresentações, pla
 - **AUQ:**
   - Pergunta: "Você acabou de criar seu segundo projeto nessa Área de Trabalho. Quer uma dica de 30 segundos pra evitar confusão quando dois projetos tiverem arquivos com nomes parecidos?"
   - Opções:
-    - label: "Sim, mostra a dica", description: "Mostro o texto aqui no terminal"
+    - label: "Sim, mostra a dica", description: "Mostro o texto aqui na conversa"
     - label: "Não, valeu", description: "Pula a dica — o callout fica no painel pra consulta depois"
 - **Se "Sim" — renderize literal:**
 
